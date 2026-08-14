@@ -1,6 +1,6 @@
 ---
 name: zotero-reference-extraction
-description: Extract and verify reference-list candidates from Zotero papers through a pyzotero queue and Zotero Actions & Tags calling Ethereal Reference's internal PDF or Crossref APIs. Use when the user gives a Zotero paper title/key/DOI and asks to extract references, test Ethereal Reference automation, create or update a Zotero reference-result child note, process a small batch, inspect queue status, or install/repair the Reference bridge.
+description: Extract, verify, and triage reference-list candidates from Zotero papers through a pyzotero queue and Zotero Actions & Tags calling Ethereal Reference's internal PDF or Crossref APIs. Use when the user gives Zotero paper titles, keys, DOIs, or a collection and asks to extract references, process a batch, compare candidates against the Zotero library, rank which missing papers deserve review, create or update result notes, inspect queue status, or install/repair the Reference bridge.
 ---
 
 # Zotero Reference Extraction
@@ -43,6 +43,21 @@ Use `--retry-errors` when the user asks to retry a failed item. Use `--dry-run` 
 
 For keys or collections without waiting, use `scripts/queue_reference_items.py`.
 
+## Triage candidates before import
+
+After two or more extraction result notes exist, read `references/candidate-triage.md` and run:
+
+```powershell
+python scripts/triage_reference_candidates.py ITEM_KEY_1 ITEM_KEY_2 `
+  --project-profile "TOPIC 1; TOPIC 2; METHOD 1" `
+  --output-json triage-evidence.json `
+  --output-markdown triage-report.md
+```
+
+Use the report to reduce the candidate set. Check exact library matches, shared citations, topic evidence, and uncertain metadata. Review the evidence semantically and explain recommendations in the context of the active research question. Do not equate a missing item with an item worth importing.
+
+Keep triage read-only. Do not import from a score alone. Require explicit approval for a later import or Related-item workflow.
+
 ## Zotero-side source selection
 
 The daemon runs every 10 seconds with `SOURCE_MODE = "auto"`:
@@ -72,6 +87,7 @@ Save or update the result child note before clearing Queue. Reuse the existing p
 
 - Treat every extracted entry as a candidate, not a verified citation.
 - Do not automatically import candidates, modify Related, or overwrite parent metadata.
+- Cap recommendations and preserve low-priority candidates in the report instead of flooding the library.
 - Do not claim success from Done alone; verify the child note, marker, count, Queue removal, and absence of Error.
 - Report PDF parsing truncation, Crossref unstructured entries, or missing identifiers honestly.
 - Keep API credentials out of logs and output.

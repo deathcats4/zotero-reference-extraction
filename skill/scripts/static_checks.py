@@ -70,6 +70,19 @@ def check_python() -> None:
     require(runner, r"queue_tag not in tags and done_tag in tags and notes", "compound success check")
     assert "api_key =" not in runner.lower(), "do not hard-code API keys"
 
+    triage = (SCRIPTS / "triage_reference_candidates.py").read_text(encoding="utf-8")
+    ast.parse(triage)
+    require(triage, r"Codex/Reference-Result/", "triage result-note tag")
+    require(triage, r"--project-profile", "triage project profile")
+    require(triage, r"sharedSeedCount", "cross-seed recurrence")
+    require(triage, r"exact_doi", "conservative DOI matching")
+    require(triage, r"embedded_exact_title", "embedded citation-title matching")
+    require(triage, r"last_modified_version", "version-aware library cache")
+    require(triage, r"readOnly", "read-only report marker")
+    assert "update_item(" not in triage, "triage must not update Zotero items"
+    assert "create_items(" not in triage, "triage must not create Zotero items"
+    assert "delete_item(" not in triage, "triage must not delete Zotero items"
+
 
 def main() -> int:
     check_javascript()

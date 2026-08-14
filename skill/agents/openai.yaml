@@ -1,4 +1,4 @@
 interface:
   display_name: "Zotero Reference Extraction"
-  short_description: "Queue Zotero papers for PDF or Crossref extraction"
-  default_prompt: "Use $zotero-reference-extraction to extract and verify reference candidates for a Zotero paper."
+  short_description: "Extract, compare, and triage Zotero reference candidates"
+  default_prompt: "Use $zotero-reference-extraction to extract references, compare them with my Zotero library, and rank which missing papers deserve review."

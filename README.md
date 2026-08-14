@@ -101,6 +101,22 @@ python .\skill\scripts\queue_reference_items.py --collection-key COLLECTION_KEY
 
 Use `--dry-run` to resolve targets without writing to Zotero. Use `--retry-errors` only after reviewing the failure and fixing its cause.
 
+## Triage before importing
+
+A missing paper is not automatically worth adding to Zotero. After extraction results exist for several seed papers, run the read-only triage step:
+
+```powershell
+python .\skill\scripts\triage_reference_candidates.py ITEM_KEY_1 ITEM_KEY_2 `
+  --project-profile "roll-front uranium deposits; pyrite microstructure; sulfur isotopes" `
+  --max-priority-review 15 `
+  --output-json triage-evidence.json `
+  --output-markdown triage-report.md
+```
+
+The report combines conservative Zotero library matching, recurrence across seed papers, project-topic evidence, and an optional Crossref abstract lookup. Its `priority_review` tier is a request for semantic review, not an import recommendation. The script never modifies Zotero.
+
+The first run builds a lightweight, version-aware library index. Later runs load the cache or incrementally update only changed Zotero items.
+
 ## Extraction routes
 
 - **PDF route:** when the queued item is open in the current Zotero Reader, the daemon asks Ethereal Reference to parse the PDF.
