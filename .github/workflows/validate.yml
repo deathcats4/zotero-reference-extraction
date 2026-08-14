@@ -1,0 +1,38 @@
+name: Validate skill
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run static checks
+        run: python skill/scripts/static_checks.py
+      - name: Compile Actions & Tags scripts
+        shell: bash
+        run: |
+          node --check skill/scripts/install_actions_tags_reference_bridge.js
+          node - <<'NODE'
+          const fs = require('fs');
+          const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+          for (const file of [
+            'actions-tags-reference-current-reader.js',
+            'actions-tags-reference-inspect.js',
+            'actions-tags-reference-queue-daemon.js',
+          ]) {
+            new AsyncFunction(fs.readFileSync(`skill/scripts/${file}`, 'utf8'));
+            console.log(`ok: ${file}`);
+          }
+          NODE
