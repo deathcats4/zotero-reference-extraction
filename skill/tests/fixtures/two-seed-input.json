@@ -1,0 +1,105 @@
+{
+  "libraryVersion": 7,
+  "seeds": [
+    {
+      "zoteroKey": "SEED0001",
+      "title": "Fictional seed paper on pyrite sulfur isotopes",
+      "resultNoteKey": "NOTE0001",
+      "extractionSource": "fixture",
+      "candidates": [
+        {
+          "index": 1,
+          "title": "Known Pyrite Sulfur Isotope Study",
+          "authors": ["Chen"],
+          "year": "2020",
+          "doi": "10.5555/known-pyrite"
+        },
+        {
+          "index": 2,
+          "title": "Experimental constraints on pyrite sulfur fractionation",
+          "authors": ["Li"],
+          "year": "2022",
+          "doi": "10.5555/missing-pyrite"
+        },
+        {
+          "index": 3,
+          "title": "Pyrite trace element zoning and sulfur isotope systematics",
+          "authors": ["Wang"],
+          "year": "2019"
+        },
+        {
+          "index": 4,
+          "title": "Pyrite sulfur isotope fractionation in hydrothermal systems",
+          "authors": ["Zhao"],
+          "year": "2021"
+        },
+        {
+          "index": 5,
+          "title": "pp. 120-125",
+          "authors": [],
+          "year": ""
+        }
+      ]
+    },
+    {
+      "zoteroKey": "SEED0002",
+      "title": "Fictional second seed paper on mineral reactions",
+      "resultNoteKey": "NOTE0002",
+      "extractionSource": "fixture",
+      "candidates": [
+        {
+          "index": 1,
+          "title": "Experimental constraints on pyrite sulfur fractionation",
+          "authors": ["Li"],
+          "year": "2022",
+          "doi": "10.5555/missing-pyrite"
+        },
+        {
+          "index": 2,
+          "title": "Pyrite trace element zoning and sulfur isotope systematics",
+          "authors": ["Wang"],
+          "year": "2019"
+        }
+      ]
+    }
+  ],
+  "libraryItems": [
+    {
+      "key": "LIB00001",
+      "data": {
+        "itemType": "journalArticle",
+        "title": "Known Pyrite Sulfur Isotope Study",
+        "DOI": "https://doi.org/10.5555/KNOWN-PYRITE.",
+        "date": "2020",
+        "creators": [{"lastName": "Chen"}]
+      }
+    },
+    {
+      "key": "LIB00002",
+      "data": {
+        "itemType": "journalArticle",
+        "title": "Pyrite trace element zoning and sulfur isotope systematics",
+        "date": "2019",
+        "creators": [{"lastName": "Wang"}]
+      }
+    },
+    {
+      "key": "LIB00003",
+      "data": {
+        "itemType": "journalArticle",
+        "title": "Pyrite trace element zoning and sulfur isotope systematics",
+        "date": "2019",
+        "creators": [{"lastName": "Wang"}]
+      }
+    },
+    {
+      "key": "LIB00004",
+      "data": {
+        "itemType": "journalArticle",
+        "title": "Pyrite sulfur isotope fractionation in hydrothermal settings",
+        "date": "2021",
+        "creators": [{"lastName": "Zhao"}]
+      }
+    }
+  ]
+}

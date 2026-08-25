@@ -9,7 +9,7 @@
  */
 const Zotero = require("Zotero");
 
-const PROJECT_ID = "reference-lab";
+const PROJECT_ID = "zotero-reference";
 const RESULT_TAG = `Codex/Reference-Result/${PROJECT_ID}`;
 const DONE_TAG = `Codex/Reference-Done/${PROJECT_ID}`;
 const ERROR_TAG = `Codex/Reference-Error/${PROJECT_ID}`;
@@ -87,6 +87,11 @@ function normalizeReference(reference, index) {
 function buildResultHTML(parent, references, source) {
   const title = parent.getField("title") || "Untitled";
   const generatedAt = new Date().toISOString();
+  const evidenceMarker = JSON.stringify({
+    schemaVersion: "1.0.0",
+    source,
+    references,
+  }).replace(/--/g, "- -");
   const rows = references.map((ref) => {
     const ids = [ref.doi && `DOI: ${ref.doi}`, ref.arxiv && `arXiv: ${ref.arxiv}`, ref.cnki && `CNKI: ${ref.cnki}`]
       .filter(Boolean)
@@ -109,6 +114,7 @@ function buildResultHTML(parent, references, source) {
 </table>
 <h2>Raw candidates</h2>
 <ol>${references.map((ref) => `<li>${escapeHTML(ref.text || ref.title)}</li>`).join("\n")}</ol>
+<p><!-- codex-reference-result-json:${evidenceMarker} --></p>
 <p><!-- ${MARKER_PREFIX}${parent.key} --></p>`;
 }
 

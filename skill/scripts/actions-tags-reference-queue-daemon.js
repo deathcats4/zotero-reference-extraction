@@ -9,7 +9,7 @@
  */
 const Zotero = require("Zotero");
 
-const PROJECT_ID = "reference-lab";
+const PROJECT_ID = "zotero-reference";
 const SOURCE_MODE = "auto"; // auto | pdf-current-reader | api
 const POLL_SECONDS = 10;
 const MAX_PER_TICK = 4;
@@ -86,6 +86,11 @@ function normalizeReference(reference, index, fallbackSource) {
 function buildResultHTML(parent, references, source) {
   const title = parent.getField("title") || "Untitled";
   const generatedAt = new Date().toISOString();
+  const evidenceMarker = JSON.stringify({
+    schemaVersion: "1.0.0",
+    source,
+    references,
+  }).replace(/--/g, "- -");
   const rows = references.map((ref) => {
     const ids = [ref.doi && `DOI: ${ref.doi}`, ref.arxiv && `arXiv: ${ref.arxiv}`, ref.cnki && `CNKI: ${ref.cnki}`]
       .filter(Boolean)
@@ -97,6 +102,7 @@ function buildResultHTML(parent, references, source) {
 <p><strong>Review status:</strong> needs_review. These are parser/API candidates, not verified citations.</p>
 <table><thead><tr><th>#</th><th>Reference</th><th>Year</th><th>Identifiers</th><th>Local item</th></tr></thead><tbody>${rows}</tbody></table>
 <h2>Raw candidates</h2><ol>${references.map((ref) => `<li>${escapeHTML(ref.text || ref.title)}</li>`).join("\n")}</ol>
+<p><!-- codex-reference-result-json:${evidenceMarker} --></p>
 <p><!-- ${MARKER_PREFIX}${parent.key} --></p>`;
 }
 

@@ -28,6 +28,7 @@ def check_javascript() -> None:
 
     require(manual, r"utils\.PDF\.getReferences\(reader, false\)", "manual PDF extraction")
     require(manual, r"await note\.saveTx\(\)", "manual result-note save")
+    require(manual, r"codex-reference-result-json", "versioned JSON result marker")
     note_save = manual.index("await note.saveTx()")
     queue_remove = manual.index("removeTagIfPresent(parent, QUEUE_TAG)")
     assert note_save < queue_remove, "manual action must save the note before clearing the queue"
@@ -42,6 +43,7 @@ def check_javascript() -> None:
     require(daemon, r"if \(plan\.deferred\) return plan", "deferred queue preservation")
     require(daemon, r"if \(!extracted\.references\?\.length\) throw", "empty result failure")
     require(daemon, r"await note\.saveTx\(\)", "daemon result-note save")
+    require(daemon, r"codex-reference-result-json", "versioned JSON result marker")
     require(daemon, r"removeTagIfPresent\(parent, QUEUE_TAG\)", "queue completion transition")
     require(daemon, r"addTagOnce\(parent, ERROR_TAG\)", "error state")
     assert "Zotero.Reader.open" not in daemon, "phase-one daemon must not open or close user reader tabs"
@@ -68,7 +70,29 @@ def check_python() -> None:
     require(runner, r"Codex/Reference-Done/", "runner done verification")
     require(runner, r"codex-reference-result:", "result marker verification")
     require(runner, r"queue_tag not in tags and done_tag in tags and notes", "compound success check")
+    require(runner, r"resolve_project_id", "installed daemon namespace detection")
     assert "api_key =" not in runner.lower(), "do not hard-code API keys"
+
+    triage = (SCRIPTS / "triage_reference_candidates.py").read_text(encoding="utf-8")
+    package = "\n".join(
+        path.read_text(encoding="utf-8")
+        for path in (ROOT / "reference_extraction").glob("*.py")
+    )
+    ast.parse(triage)
+    for source in (triage, package):
+        require(source, r"sharedSeedCount", "cross-seed recurrence")
+    require(triage, r"Codex/Reference-Result/", "triage result-note tag")
+    require(triage, r"--project-profile", "triage project profile")
+    require(package, r"exact_doi", "conservative DOI matching")
+    require(package, r"exact_title_year_first_author", "title/year/author matching")
+    require(package, r"last_modified_version", "version-aware library cache")
+    require(package, r"readOnly", "read-only report marker")
+    require(triage, r"--fixture", "offline fixture mode")
+    require(triage, r"resolve_project_id", "triage daemon namespace detection")
+    assert "reference-" + "lab" not in (triage + package), "do not retain project-specific default namespace"
+    assert "update_item(" not in (triage + package), "triage must not update Zotero items"
+    assert "create_items(" not in (triage + package), "triage must not create Zotero items"
+    assert "delete_item(" not in (triage + package), "triage must not delete Zotero items"
 
 
 def main() -> int:

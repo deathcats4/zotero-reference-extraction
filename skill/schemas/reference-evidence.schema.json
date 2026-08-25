@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zotero-reference-extraction.local/schemas/reference-evidence.schema.json",
+  "title": "Reference evidence bundle",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schemaVersion", "runId", "generatedAt", "projectId", "topic", "readOnly", "semanticReviewRequired", "seeds", "candidates", "summary", "warnings"],
+  "properties": {
+    "schemaVersion": {"const": "1.0.0"},
+    "runId": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"},
+    "generatedAt": {"type": "string", "format": "date-time"},
+    "projectId": {"type": "string", "minLength": 1},
+    "topic": {"type": "string"},
+    "readOnly": {"const": true},
+    "semanticReviewRequired": {"const": true},
+    "seeds": {"type": "array"},
+    "candidates": {"type": "array"},
+    "summary": {"type": "object"},
+    "warnings": {"type": "array", "items": {"type": "string"}}
+  }
+}

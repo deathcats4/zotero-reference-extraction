@@ -6,6 +6,7 @@ import argparse
 import html
 import json
 import os
+import pathlib
 import re
 import sys
 import time
@@ -13,6 +14,12 @@ import unicodedata
 from typing import Any
 
 from pyzotero import zotero
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from reference_extraction.bridge_config import resolve_project_id  # noqa: E402
 
 
 def parse_args() -> argparse.Namespace:
@@ -22,7 +29,7 @@ def parse_args() -> argparse.Namespace:
     target.add_argument("--key", help="Zotero parent item or attachment key")
     parser.add_argument(
         "--project-id",
-        default=os.environ.get("ZOTERO_REFERENCE_PROJECT_ID", "reference-lab"),
+        help="Queue namespace; auto-detected from the installed Zotero daemon by default",
     )
     parser.add_argument("--timeout", type=float, default=120.0, help="Wait timeout in seconds")
     parser.add_argument("--poll-interval", type=float, default=5.0)
@@ -174,7 +181,11 @@ def main() -> int:
     if args.timeout < 0 or args.poll_interval <= 0:
         raise SystemExit("--timeout must be non-negative and --poll-interval must be positive")
 
-    project_id = validate_project_id(args.project_id)
+    try:
+        project_id = validate_project_id(resolve_project_id(args.project_id))
+    except ValueError as exc:
+        emit({"ok": False, "error": "daemon_namespace_mismatch", "detail": str(exc)})
+        return 2
     queue_tag = f"Codex/Queue/Reference/{project_id}"
     done_tag = f"Codex/Reference-Done/{project_id}"
     error_tag = f"Codex/Reference-Error/{project_id}"

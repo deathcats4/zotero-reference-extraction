@@ -5,10 +5,17 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import pathlib
 import sys
 from typing import Any
 
 from pyzotero import zotero
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from reference_extraction.bridge_config import resolve_project_id  # noqa: E402
 
 
 def parse_args() -> argparse.Namespace:
@@ -18,8 +25,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--limit", type=int, default=0, help="Maximum collection items; 0 means all")
     parser.add_argument(
         "--project-id",
-        default=os.environ.get("ZOTERO_REFERENCE_PROJECT_ID", "reference-lab"),
-        help="Project suffix used by the queue tag",
+        help="Queue namespace; auto-detected from the installed Zotero daemon by default",
     )
     parser.add_argument("--retry-errors", action="store_true", help="Clear this project's error tag")
     parser.add_argument("--dry-run", action="store_true", help="Show changes without updating Zotero")
@@ -80,7 +86,11 @@ def main() -> int:
     args = parse_args()
     if not args.keys and not args.collection_key:
         raise SystemExit("Pass item keys or --collection-key.")
-    project_id = validate_project_id(args.project_id)
+    try:
+        project_id = validate_project_id(resolve_project_id(args.project_id))
+    except ValueError as exc:
+        print(json.dumps({"ok": False, "error": "daemon_namespace_mismatch", "detail": str(exc)}, ensure_ascii=False, indent=2))
+        return 2
     queue_tag = f"Codex/Queue/Reference/{project_id}"
     error_tag = f"Codex/Reference-Error/{project_id}"
 
